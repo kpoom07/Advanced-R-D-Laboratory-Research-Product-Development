@@ -1,0 +1,98 @@
+[
+  {
+    "equipmentId": "basic_workbench",
+    "nameKey": "ardl.eq.basic_workbench",
+    "descKey": "ardl.eq.basic_workbench.desc",
+    "requiredLabTier": 1,
+    "cost": 5000.0,
+    "researchSpeedBonus": 0.05,
+    "testingQualityBonus": 0.0,
+    "riskReductionBonus": 0.05,
+    "prototypeCostReduction": 0.0,
+    "unlocksPrototype": true
+  },
+  {
+    "equipmentId": "research_computer",
+    "nameKey": "ardl.eq.research_computer",
+    "descKey": "ardl.eq.research_computer.desc",
+    "requiredLabTier": 1,
+    "cost": 12000.0,
+    "researchSpeedBonus": 0.20,
+    "testingQualityBonus": 0.05,
+    "riskReductionBonus": 0.0,
+    "prototypeCostReduction": 0.0,
+    "unlocksPrototype": false
+  },
+  {
+    "equipmentId": "testing_station",
+    "nameKey": "ardl.eq.testing_station",
+    "descKey": "ardl.eq.testing_station.desc",
+    "requiredLabTier": 1,
+    "cost": 18000.0,
+    "researchSpeedBonus": 0.05,
+    "testingQualityBonus": 0.18,
+    "riskReductionBonus": 0.10,
+    "prototypeCostReduction": 0.0,
+    "unlocksPrototype": false
+  },
+  {
+    "equipmentId": "printer_3d",
+    "nameKey": "ardl.eq.printer_3d",
+    "descKey": "ardl.eq.printer_3d.desc",
+    "requiredLabTier": 2,
+    "cost": 25000.0,
+    "researchSpeedBonus": 0.15,
+    "testingQualityBonus": 0.05,
+    "riskReductionBonus": 0.05,
+    "prototypeCostReduction": 0.15,
+    "unlocksPrototype": false
+  },
+  {
+    "equipmentId": "material_analyzer",
+    "nameKey": "ardl.eq.material_analyzer",
+    "descKey": "ardl.eq.material_analyzer.desc",
+    "requiredLabTier": 2,
+    "cost": 35000.0,
+    "researchSpeedBonus": 0.05,
+    "testingQualityBonus": 0.10,
+    "riskReductionBonus": 0.18,
+    "prototypeCostReduction": 0.10,
+    "unlocksPrototype": false
+  },
+  {
+    "equipmentId": "quality_scanner",
+    "nameKey": "ardl.eq.quality_scanner",
+    "descKey": "ardl.eq.quality_scanner.desc",
+    "requiredLabTier": 2,
+    "cost": 45000.0,
+    "researchSpeedBonus": 0.05,
+    "testingQualityBonus": 0.22,
+    "riskReductionBonus": 0.12,
+    "prototypeCostReduction": 0.0,
+    "unlocksPrototype": false
+  },
+  {
+    "equipmentId": "advanced_simulation",
+    "nameKey": "ardl.eq.advanced_simulation",
+    "descKey": "ardl.eq.advanced_simulation.desc",
+    "requiredLabTier": 3,
+    "cost": 100000.0,
+    "researchSpeedBonus": 0.25,
+    "testingQualityBonus": 0.20,
+    "riskReductionBonus": 0.15,
+    "prototypeCostReduction": 0.10,
+    "unlocksPrototype": false
+  },
+  {
+    "equipmentId": "automated_prototype_line",
+    "nameKey": "ardl.eq.automated_prototype_line",
+    "descKey": "ardl.eq.automated_prototype_line.desc",
+    "requiredLabTier": 4,
+    "cost": 250000.0,
+    "researchSpeedBonus": 0.35,
+    "testingQualityBonus": 0.15,
+    "riskReductionBonus": 0.20,
+    "prototypeCostReduction": 0.25,
+    "unlocksPrototype": true
+  }
+]

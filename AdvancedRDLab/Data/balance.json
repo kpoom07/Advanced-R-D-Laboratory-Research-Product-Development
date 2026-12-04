@@ -1,0 +1,52 @@
+{
+  "baseDailyRP": 18.0,
+  "maxStaffEfficiencyMultiplier": 2.5,
+  "maxEquipmentEfficiencyMultiplier": 2.2,
+  "marketResearchBaseCost": 50000.0,
+  "minApprovalOverallQuality": 60.0,
+  "minApprovalTestingScore": 55.0,
+  "minApprovalFeasibility": 50.0,
+  "staffHiringFeeMultiplier": 3.0,
+  "labTiers": [
+    {
+      "tier": 1,
+      "nameKey": "ardl.lab.tier.1",
+      "setupCost": 25000.0,
+      "dailyUpkeep": 250.0,
+      "researchSlots": 1,
+      "researcherCapacity": 3,
+      "efficiencyMultiplier": 1.0,
+      "maxProductTier": 1
+    },
+    {
+      "tier": 2,
+      "nameKey": "ardl.lab.tier.2",
+      "setupCost": 100000.0,
+      "dailyUpkeep": 900.0,
+      "researchSlots": 2,
+      "researcherCapacity": 8,
+      "efficiencyMultiplier": 1.25,
+      "maxProductTier": 2
+    },
+    {
+      "tier": 3,
+      "nameKey": "ardl.lab.tier.3",
+      "setupCost": 350000.0,
+      "dailyUpkeep": 2500.0,
+      "researchSlots": 3,
+      "researcherCapacity": 15,
+      "efficiencyMultiplier": 1.55,
+      "maxProductTier": 3
+    },
+    {
+      "tier": 4,
+      "nameKey": "ardl.lab.tier.4",
+      "setupCost": 1000000.0,
+      "dailyUpkeep": 7000.0,
+      "researchSlots": 5,
+      "researcherCapacity": 30,
+      "efficiencyMultiplier": 1.90,
+      "maxProductTier": 5
+    }
+  ]
+}

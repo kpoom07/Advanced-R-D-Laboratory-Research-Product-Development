@@ -1,0 +1,27 @@
+{
+  "name": "AdvancedRDLab",
+  "rootNamespace": "AdvancedRDLab",
+  "references": [
+    "GUID:776d03a35f1b52c4a9aed9f56d7b4229"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "BigAmbitions.dll",
+    "BigAmbitions.Factories.dll",
+    "BigAmbitions.Items.dll",
+    "BigAmbitions.ModAPI.dll",
+    "HGExtensions.dll",
+    "HGPlugins.dll",
+    "Newtonsoft.Json.dll",
+    "UnityUIExtensions.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "BA_GAME_DLLS_IMPORTED"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

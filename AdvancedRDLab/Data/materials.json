@@ -1,0 +1,58 @@
+[
+  {
+    "materialId": "ba:itemname_integratedcircuits",
+    "alternativeMaterialIds": ["ba:itemname_coppercladlaminate", "ba:itemname_capacitors", "ba:itemname_transistors", "ba:itemname_resistors"],
+    "categoryId": "electronics",
+    "nameKey": "ba:itemname_integratedcircuits",
+    "unitCost": 0.0
+  },
+  {
+    "materialId": "ba:itemname_fabricexpensive",
+    "alternativeMaterialIds": ["ba:itemname_fabriccheap"],
+    "categoryId": "clothing",
+    "nameKey": "ba:itemname_fabricexpensive",
+    "unitCost": 0.0
+  },
+  {
+    "materialId": "ba:itemname_haircareformula",
+    "alternativeMaterialIds": ["ba:itemname_uncutgemscheap", "ba:itemname_uncutgemsexpensive"],
+    "categoryId": "beauty",
+    "nameKey": "ba:itemname_haircareformula",
+    "unitCost": 0.0
+  },
+  {
+    "materialId": "ba:itemname_bakingmix",
+    "alternativeMaterialIds": ["ba:itemname_flavorsyrup", "ba:itemname_sugar", "ba:itemname_groundcoffeebeans", "ba:itemname_caffeineextract"],
+    "categoryId": "food_beverage",
+    "nameKey": "ba:itemname_bakingmix",
+    "unitCost": 0.0
+  },
+  {
+    "materialId": "ba:itemname_glass",
+    "alternativeMaterialIds": ["ba:itemname_clay"],
+    "categoryId": "furniture",
+    "nameKey": "ba:itemname_glass",
+    "unitCost": 0.0
+  },
+  {
+    "materialId": "ba:itemname_metalwire",
+    "alternativeMaterialIds": ["ba:itemname_metalband"],
+    "categoryId": "home_appliance",
+    "nameKey": "ba:itemname_metalwire",
+    "unitCost": 0.0
+  },
+  {
+    "materialId": "ba:itemname_plastic",
+    "alternativeMaterialIds": ["ba:itemname_metalband"],
+    "categoryId": "sports",
+    "nameKey": "ba:itemname_plastic",
+    "unitCost": 0.0
+  },
+  {
+    "materialId": "ba:itemname_battery",
+    "alternativeMaterialIds": ["ba:itemname_paper", "ba:itemname_speaker"],
+    "categoryId": "toys_games",
+    "nameKey": "ba:itemname_battery",
+    "unitCost": 0.0
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "furnitureId": "rd_desk",
+    "nameKey": "ardl.furn.rd_desk",
+    "descKey": "ardl.furn.rd_desk.desc",
+    "templateKind": "desk",
+    "cost": 1200.0,
+    "grantsEquipmentId": "basic_workbench"
+  },
+  {
+    "furnitureId": "rd_chair",
+    "nameKey": "ardl.furn.rd_chair",
+    "descKey": "ardl.furn.rd_chair.desc",
+    "templateKind": "seat",
+    "cost": 450.0,
+    "grantsEquipmentId": ""
+  },
+  {
+    "furnitureId": "rd_storage",
+    "nameKey": "ardl.furn.rd_storage",
+    "descKey": "ardl.furn.rd_storage.desc",
+    "templateKind": "storage",
+    "cost": 900.0,
+    "grantsEquipmentId": ""
+  },
+  {
+    "furnitureId": "rd_worktable",
+    "nameKey": "ardl.furn.rd_worktable",
+    "descKey": "ardl.furn.rd_worktable.desc",
+    "templateKind": "table",
+    "cost": 1800.0,
+    "grantsEquipmentId": "basic_workbench"
+  },
+  {
+    "furnitureId": "rd_material_rack",
+    "nameKey": "ardl.furn.rd_material_rack",
+    "descKey": "ardl.furn.rd_material_rack.desc",
+    "templateKind": "storage",
+    "cost": 2400.0,
+    "grantsEquipmentId": ""
+  }
+]

@@ -1,0 +1,14 @@
+# Build outputs
+**/bin/
+**/obj/
+*.pdb
+*.user
+*.suo
+.vs/
+.vscode/
+
+# Cloned external official SDK repo
+sdk/
+
+# Release archives
+Release/

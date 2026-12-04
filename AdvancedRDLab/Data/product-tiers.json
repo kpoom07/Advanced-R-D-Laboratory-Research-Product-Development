@@ -1,0 +1,62 @@
+[
+  {
+    "tier": 1,
+    "nameKey": "ardl.tier.1",
+    "requiredLabTier": 1,
+    "requiredRP": 100.0,
+    "baseProjectBudget": 160000.0,
+    "prototypeBaseCost": 50000.0,
+    "testingBaseCost": 30000.0,
+    "improvementBaseCost": 24000.0,
+    "baseFailureRisk": 0.18,
+    "priceMultiplier": 1.0
+  },
+  {
+    "tier": 2,
+    "nameKey": "ardl.tier.2",
+    "requiredLabTier": 2,
+    "requiredRP": 250.0,
+    "baseProjectBudget": 550000.0,
+    "prototypeBaseCost": 162500.0,
+    "testingBaseCost": 100000.0,
+    "improvementBaseCost": 75000.0,
+    "baseFailureRisk": 0.24,
+    "priceMultiplier": 1.35
+  },
+  {
+    "tier": 3,
+    "nameKey": "ardl.tier.3",
+    "requiredLabTier": 3,
+    "requiredRP": 500.0,
+    "baseProjectBudget": 1760000.0,
+    "prototypeBaseCost": 480000.0,
+    "testingBaseCost": 304000.0,
+    "improvementBaseCost": 224000.0,
+    "baseFailureRisk": 0.30,
+    "priceMultiplier": 1.85
+  },
+  {
+    "tier": 4,
+    "nameKey": "ardl.tier.4",
+    "requiredLabTier": 4,
+    "requiredRP": 900.0,
+    "baseProjectBudget": 5200000.0,
+    "prototypeBaseCost": 1400000.0,
+    "testingBaseCost": 880000.0,
+    "improvementBaseCost": 640000.0,
+    "baseFailureRisk": 0.36,
+    "priceMultiplier": 2.50
+  },
+  {
+    "tier": 5,
+    "nameKey": "ardl.tier.5",
+    "requiredLabTier": 4,
+    "requiredRP": 1500.0,
+    "baseProjectBudget": 15000000.0,
+    "prototypeBaseCost": 4000000.0,
+    "testingBaseCost": 2500000.0,
+    "improvementBaseCost": 1750000.0,
+    "baseFailureRisk": 0.42,
+    "priceMultiplier": 3.40
+  }
+]
