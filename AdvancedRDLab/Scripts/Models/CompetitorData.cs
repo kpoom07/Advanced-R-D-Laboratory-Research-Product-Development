@@ -38,6 +38,9 @@ namespace AdvancedRDLab.Models
         [JsonProperty("activeProjectIds")] public List<string> ActiveProjectIds { get; set; } = new();
         [JsonProperty("launchedProductIds")] public List<string> LaunchedProductIds { get; set; } = new();
         [JsonProperty("lastDecisionGameDay")] public int LastDecisionGameDay { get; set; }
+        [JsonProperty("mapAddressKey")] public string MapAddressKey { get; set; } = string.Empty;
+        [JsonProperty("mapNeighborhood")] public string MapNeighborhood { get; set; } = string.Empty;
+        [JsonProperty("nativeRivalId")] public string NativeRivalId { get; set; } = string.Empty;
     }
 
     [Serializable]

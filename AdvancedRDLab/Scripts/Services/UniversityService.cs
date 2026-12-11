@@ -32,6 +32,9 @@ namespace AdvancedRDLab.Services
         public const int ExamCloseHour = 17;
         public const string PhDCourseId = "rd_phd_leadership";
 
+        public delegate bool ExternalCourseLookup(string courseId, out bool passed, out CourseGrade grade);
+        public static ExternalCourseLookup? ExternalCourseProvider { get; set; }
+
         private readonly RDConfigDatabase _config;
         private readonly IGameEconomyAdapter _economy;
 
@@ -615,20 +618,33 @@ namespace AdvancedRDLab.Services
                 TotalCourseCount = config.UniversityCourses.Count
             };
 
-            if (save.PlayerCourses == null || save.PlayerCourses.Count == 0)
-                return summary;
-
             foreach (var course in config.UniversityCourses)
             {
-                var prog = save.PlayerCourses.FirstOrDefault(p =>
+                bool passed = false;
+                CourseGrade bestGrade = CourseGrade.None;
+
+                if (ExternalCourseProvider != null && ExternalCourseProvider(course.CourseId, out bool rloPassed, out CourseGrade rloGrade) && rloPassed)
+                {
+                    passed = true;
+                    bestGrade = rloGrade;
+                }
+
+                var prog = save.PlayerCourses?.FirstOrDefault(p =>
                     string.Equals(p.CourseId, course.CourseId, StringComparison.OrdinalIgnoreCase) &&
                     (p.Completed || p.Stage == CourseStage.Passed));
-                if (prog == null)
+                if (prog != null)
+                {
+                    passed = true;
+                    if (prog.Grade > bestGrade)
+                        bestGrade = prog.Grade;
+                }
+
+                if (!passed)
                     continue;
 
-                float mult = GetHonoursMultiplier(prog.Grade);
+                float mult = GetHonoursMultiplier(bestGrade);
                 summary.CompletedCourseCount++;
-                if (IsHonoursGrade(prog.Grade))
+                if (IsHonoursGrade(bestGrade))
                     summary.HonoursCount++;
 
                 summary.ResearchSpeedBonus += course.ResearchSpeedBonus * mult;

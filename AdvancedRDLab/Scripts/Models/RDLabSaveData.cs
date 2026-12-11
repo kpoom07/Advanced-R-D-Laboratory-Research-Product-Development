@@ -88,5 +88,11 @@ namespace AdvancedRDLab.Models
 
         [JsonProperty("b2bOffers")]
         public List<CompetitorB2BOffer> B2BOffers { get; set; } = new();
+
+        [JsonProperty("jobAds")]
+        public List<RDJobAdData> JobAds { get; set; } = new();
+
+        [JsonProperty("applicants")]
+        public List<RDApplicantData> Applicants { get; set; } = new();
     }
 }

@@ -113,13 +113,14 @@ namespace AdvancedRDLab.Integration
                 return;
 
             var rdIds = AllRDSkillIds;
+            int patchedAgencies = 0;
+            int patchedItems = 0;
 
             // 1. Add R&D skills to Recruitment Agencies so players can recruit Researchers natively
             try
             {
                 if (BuildingHelper.SpecialServiceBuildings != null)
                 {
-                    int patchedAgencies = 0;
                     foreach (var building in BuildingHelper.SpecialServiceBuildings.Values)
                     {
                         if (building?.SpecialService?.settings is RecruitmentAgencySettings agency &&
@@ -146,12 +147,14 @@ namespace AdvancedRDLab.Integration
                 ModLogger.Warn($"Failed to patch RecruitmentAgencySettings: {ex.Message}");
             }
 
-            // 2. Add R&D skills to Office Desks / Workstations so hired Researchers can be assigned to desks
+            // 2. Add R&D skills to Office Desks / Workstations so hired Researchers can be assigned to desks.
+            // Prepend rdIds before vanilla skills so BusinessEmployeeGenerator.CalculateNeededSkillForce
+            // matches R&D skills first for R&D Labs (vanilla office types don't include ardl:skill_* in
+            // employeePrimarySkills, so they remain completely unaffected).
             try
             {
                 if (ItemsGetter.AllItems != null)
                 {
-                    int patchedItems = 0;
                     foreach (var item in ItemsGetter.AllItems)
                     {
                         if (item == null || item.suitableSkills == null || item.suitableSkills.Length == 0)
@@ -168,8 +171,8 @@ namespace AdvancedRDLab.Integration
                         if (!_originalItemSuitableSkills.ContainsKey(item))
                             _originalItemSuitableSkills[item] = item.suitableSkills.ToArray();
 
-                        item.suitableSkills = item.suitableSkills
-                            .Concat(rdIds)
+                        item.suitableSkills = rdIds
+                            .Concat(item.suitableSkills)
                             .Distinct(StringComparer.OrdinalIgnoreCase)
                             .ToArray();
                         patchedItems++;
@@ -184,7 +187,7 @@ namespace AdvancedRDLab.Integration
                 ModLogger.Warn($"Failed to patch Office Workstation suitableSkills: {ex.Message}");
             }
 
-            _recruitmentPatched = true;
+            _recruitmentPatched = patchedAgencies > 0 && patchedItems > 0;
         }
 
         public void UnregisterAll()

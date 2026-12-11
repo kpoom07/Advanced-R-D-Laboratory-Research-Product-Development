@@ -18,6 +18,8 @@ namespace AdvancedRDLab.Core
         public int GraduatedStaffCount { get; set; }
         public int NewB2BOffersCount { get; set; }
         public float TotalB2BRoyaltiesReceived { get; set; }
+        public int NewApplicantsCount { get; set; }
+        public int StartedEmployeesCount { get; set; }
         public bool AnyLabSuspendedForFunds { get; set; }
     }
 
@@ -35,6 +37,7 @@ namespace AdvancedRDLab.Core
         private readonly CompetitorAIService? _competitorAI;
         private readonly UniversityService? _university;
         private readonly B2BContractService? _b2bContracts;
+        private readonly RDHiringService? _hiring;
 
         public ResearchScheduler(
             RDConfigDatabase config,
@@ -43,7 +46,8 @@ namespace AdvancedRDLab.Core
             ResearchProjectManager projectManager,
             CompetitorAIService? competitorAI = null,
             UniversityService? university = null,
-            B2BContractService? b2bContracts = null)
+            B2BContractService? b2bContracts = null,
+            RDHiringService? hiring = null)
         {
             _config = config;
             _economy = economy;
@@ -52,6 +56,7 @@ namespace AdvancedRDLab.Core
             _competitorAI = competitorAI;
             _university = university;
             _b2bContracts = b2bContracts;
+            _hiring = hiring;
         }
 
         public DailyTickSummary ProcessNewDay(
@@ -84,6 +89,13 @@ namespace AdvancedRDLab.Core
             {
                 var graduated = _university.ProcessDailyGraduations(save, currentGameDay);
                 summary.GraduatedStaffCount = graduated.Count;
+            }
+
+            if (_hiring != null)
+            {
+                var hiringSummary = _hiring.ProcessDailyHiring(save, currentGameDay);
+                summary.NewApplicantsCount = hiringSummary.NewApplicantsCount;
+                summary.StartedEmployeesCount = hiringSummary.StartedEmployeesCount;
             }
 
             float totalRp = 0f;

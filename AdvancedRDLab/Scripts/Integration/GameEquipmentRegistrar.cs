@@ -21,7 +21,7 @@ namespace AdvancedRDLab.Integration
     /// Registers TWO distinct item families into Big Ambitions' ItemsGetter (Reuse-first prefab mapping):
     /// 1. R&D Research Furniture (ardl:furn_<id>) — desks, chairs, sample cabinets, prototype tables.
     /// 2. R&D Research Equipment (ardl:eq_<id>) — workbenches, research computers, testing stations, 3D printers, etc.
-    /// Both are exposed to Furniture Stores (ContractItemsForSaleService), and Equipment is also exposed to Importers.
+    /// Both are exposed to Furniture Stores (ContractItemsForSaleService) and the R&D Lab Supply Co. Phone Contact.
     /// </summary>
     public sealed class GameEquipmentRegistrar
     {
@@ -44,7 +44,6 @@ namespace AdvancedRDLab.Integration
         private readonly List<(string ItemName, string TemplateItemName, string TemplateAssetName, string? CustomMachineId)> _prefabMappings = new();
         private readonly Dictionary<Address, List<string>> _originalAddressCatalog = new();
         private readonly Dictionary<string, List<string>> _originalContactCatalog = new();
-        private readonly List<(ImportExportSettings Settings, string ItemName)> _addedImporterEntries = new();
         private bool _itemsRegistered;
         private bool _cityHooked;
 
@@ -157,7 +156,13 @@ namespace AdvancedRDLab.Integration
                     var matchingEntries = prefabCache
                         .Where(kv =>
                             !string.IsNullOrEmpty(templateKey) &&
-                            kv.Key.IndexOf(templateKey, StringComparison.OrdinalIgnoreCase) >= 0)
+                            kv.Key.IndexOf(templateKey, StringComparison.OrdinalIgnoreCase) >= 0 &&
+                            kv.Key.IndexOf("ardl:", StringComparison.OrdinalIgnoreCase) < 0 &&
+                            kv.Key.IndexOf("agrifarm:", StringComparison.OrdinalIgnoreCase) < 0 &&
+                            !kv.Key.Contains("/eq") &&
+                            !kv.Key.Contains("/furn") &&
+                            !kv.Key.StartsWith("eq", StringComparison.OrdinalIgnoreCase) &&
+                            !kv.Key.StartsWith("furn", StringComparison.OrdinalIgnoreCase))
                         .ToList();
 
                     foreach (var kv in matchingEntries)
@@ -182,10 +187,11 @@ namespace AdvancedRDLab.Integration
                     UnityEngine.Object? fallbackVal = (UnityEngine.Object?)prefab ?? controller;
                     if (fallbackVal != null)
                     {
-                        if (!prefabCache.ContainsKey(newKey)) prefabCache[newKey] = fallbackVal;
-                        if (!prefabCache.ContainsKey(newItemName)) prefabCache[newItemName] = fallbackVal;
-                        if (!prefabCache.ContainsKey("Prefabs/Items/" + newKey)) prefabCache["Prefabs/Items/" + newKey] = fallbackVal;
-                        if (!prefabCache.ContainsKey("Items/" + newKey)) prefabCache["Items/" + newKey] = fallbackVal;
+                        prefabCache["Prefabs/" + newKey + ".prefab"] = fallbackVal;
+                        prefabCache[newKey] = fallbackVal;
+                        prefabCache[newItemName] = fallbackVal;
+                        prefabCache["Prefabs/Items/" + newKey] = fallbackVal;
+                        prefabCache["Items/" + newKey] = fallbackVal;
                     }
 
                     if (mappedCount == 0 && fallbackVal != null)
@@ -239,7 +245,8 @@ namespace AdvancedRDLab.Integration
             var tableTemplate = allItems.FirstOrDefault(i => i.itemName == "ba:itemname_table1")
                                 ?? allItems.FirstOrDefault(i => (i.type & ItemType.Table) != 0 && i.isFurniture)
                                 ?? deskTemplate;
-            var seatTemplate = allItems.FirstOrDefault(i => i.isFurniture && i.itemName.IndexOf("officechair", StringComparison.OrdinalIgnoreCase) >= 0)
+            var seatTemplate = allItems.FirstOrDefault(i => string.Equals(i.itemName, "ba:itemname_officechair2", StringComparison.OrdinalIgnoreCase))
+                               ?? allItems.FirstOrDefault(i => i.isFurniture && i.itemName.IndexOf("officechair", StringComparison.OrdinalIgnoreCase) >= 0)
                                ?? allItems.FirstOrDefault(i => i.isFurniture && i.itemName.IndexOf("chair", StringComparison.OrdinalIgnoreCase) >= 0)
                                ?? allItems.FirstOrDefault(i => (i.type & ItemType.Seat) != 0 && i.isFurniture)
                                ?? deskTemplate;
@@ -311,8 +318,9 @@ namespace AdvancedRDLab.Integration
                                        || eq.EquipmentId == "quality_scanner"
                                        || eq.EquipmentId == "automated_prototype_line";
                 bool isWorkbench = eq.EquipmentId == "basic_workbench";
+                bool isTestingStation = eq.EquipmentId == "testing_station";
 
-                // Use deskTemplate for workbenches so they function as real workable R&D workstations,
+                // Use deskTemplate for workbenches & testing stations so they function as real workable R&D workstations,
                 // and clean floor-placed tableTemplate for the 4 custom machines (zero Factory/Food-Assembly requirements!)
                 var template = eq.EquipmentId switch
                 {
@@ -323,7 +331,7 @@ namespace AdvancedRDLab.Integration
                     _ => tableTemplate
                 } ?? deskTemplate;
 
-                string? customVisualId = (isCustomMachine || isWorkbench) ? eq.EquipmentId : null;
+                string? customVisualId = (isCustomMachine || isWorkbench || isTestingStation) ? eq.EquipmentId : null;
                 if (RegisterClonedFurnitureItem(itemName, eq.Cost, template, acceptRDSkills: !isCustomMachine, clearFactoryRequirements: true))
                 {
                     _prefabMappings.Add((itemName, template.itemName, template.name, customVisualId));
@@ -342,11 +350,7 @@ namespace AdvancedRDLab.Integration
             _itemsRegistered = true;
         }
 
-        /// <summary>
-        /// Step 2 (City Load): maps 3D prefabs into PrefabHelper.PrefabCache (Dictionary<string, UnityEngine.Object>),
-        /// registers the R&D Lab Supply Co. Phone Contact, and adds items to Importers.
-        /// </summary>
-        public void RegisterCitySupplyAndPrefabs(RDConfigDatabase config)
+        public void EnsurePrefabsMapped(RDConfigDatabase config)
         {
             if (!_itemsRegistered)
                 RegisterItemsEarly(config);
@@ -356,18 +360,21 @@ namespace AdvancedRDLab.Integration
             {
                 MapPrefabToTemplate(itemName, templateItemName, templateAssetName, customMachineId);
             }
+        }
+
+        /// <summary>
+        /// Step 2 (City Load): maps 3D prefabs into PrefabHelper.PrefabCache (Dictionary<string, UnityEngine.Object>),
+        /// registers the R&D Lab Supply Co. Phone Contact, and adds items to Furniture Stores.
+        /// </summary>
+        public void RegisterCitySupplyAndPrefabs(RDConfigDatabase config)
+        {
+            EnsurePrefabsMapped(config);
 
             if (_cityHooked || _registeredItemNames.Count == 0)
                 return;
 
             RegisterSupplierContact(_registeredItemNames);
             AddToFurnitureStores(_registeredItemNames);
-
-            var eqItems = _registeredItemNames
-                .Where(n => n.StartsWith(EquipmentItemPrefix, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-            if (eqItems.Count > 0)
-                AddToImporters(eqItems);
 
             _cityHooked = true;
         }
@@ -392,12 +399,6 @@ namespace AdvancedRDLab.Integration
                 try { ContractItemsForSaleService.SetItemsForContact(kv.Key, kv.Value); } catch { }
             }
             _originalContactCatalog.Clear();
-
-            foreach (var (settings, itemName) in _addedImporterEntries)
-            {
-                try { settings.itemsAvailable?.Remove(itemName); } catch { }
-            }
-            _addedImporterEntries.Clear();
             _cityHooked = false;
         }
 
@@ -514,36 +515,6 @@ namespace AdvancedRDLab.Integration
 
             if (patchedStores > 0)
                 ModLogger.Info($"Added R&D Furniture & Equipment to {patchedStores} Furniture Store catalog(s).");
-        }
-
-        private void AddToImporters(List<string> itemNames)
-        {
-            try
-            {
-                var importers = BuildingHelper.GetImportExportBuildingRegistrations();
-                if (importers == null)
-                    return;
-
-                foreach (var reg in importers)
-                {
-                    var building = BuildingHelper.GetBuilding(reg.Address);
-                    if (building?.SpecialService?.settings is ImportExportSettings settings && settings.itemsAvailable != null)
-                    {
-                        foreach (var itemName in itemNames)
-                        {
-                            if (!settings.itemsAvailable.Contains(itemName))
-                            {
-                                settings.itemsAvailable.Add(itemName);
-                                _addedImporterEntries.Add((settings, itemName));
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                ModLogger.Warn($"Failed to add R&D equipment to Importers: {ex.Message}");
-            }
         }
 
         public void UnregisterAll()

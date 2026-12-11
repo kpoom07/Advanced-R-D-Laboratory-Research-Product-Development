@@ -12,6 +12,7 @@ using UI.Notification;
 
 [assembly: RegisterModClass(typeof(AdvancedRDLabInitMod))]
 [assembly: RegisterModClass(typeof(AdvancedRDLabCityMod))]
+[assembly: RegisterModClass(typeof(AdvancedRDLabBlueprintMod))]
 
 namespace AdvancedRDLab.Plugin
 {
@@ -46,6 +47,7 @@ namespace AdvancedRDLab.Plugin
     {
         internal static readonly GameBusinessTypeRegistrar BusinessTypeRegistrar = new();
         internal static readonly GameEquipmentRegistrar EquipmentRegistrar = new();
+        internal static readonly GameRivalMapManager RivalMapManager = new();
         private string? _registeredModId;
 
         public string[] RelativeAssetBundlePaths => Array.Empty<string>();
@@ -110,6 +112,7 @@ namespace AdvancedRDLab.Plugin
 
         public Task OnUnloadAsync()
         {
+            RivalMapManager.Unregister();
             EquipmentRegistrar.UnregisterAll();
             BusinessTypeRegistrar.Unregister();
 
@@ -126,6 +129,33 @@ namespace AdvancedRDLab.Plugin
     }
 
     /// <summary>
+    /// Runs when entering the Blueprint Creator scene: ensures R&D BusinessType and all R&D Furniture/Equipment
+    /// prefabs are mapped into PrefabHelper.PrefabCache so they can be placed in blueprints.
+    /// </summary>
+    [ModEntryOnBlueprintCreatorLoad]
+    public sealed class AdvancedRDLabBlueprintMod : IModBigAmbitions
+    {
+        public string[] RelativeAssetBundlePaths => Array.Empty<string>();
+
+        public Task OnLoadAsync(ModContext context)
+        {
+            ModLogger.Initialize(context.Logger);
+            ModLoc.LoadFallbackLocales(context.ModRootPath);
+
+            var config = RDConfigLoader.LoadOrGetCached(context.ModRootPath);
+            AdvancedRDLabInitMod.BusinessTypeRegistrar.TryRegister(ModSettingsState.RequireCourseForRDLab, config);
+            AdvancedRDLabInitMod.EquipmentRegistrar.EnsurePrefabsMapped(config);
+            ModLogger.Info("Advanced R&D Laboratory prefabs mapped for Blueprint Creator.");
+            return Task.CompletedTask;
+        }
+
+        public Task OnUnloadAsync()
+        {
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <summary>
     /// Runs when entering the City scene (save loaded): ensures R&D Laboratory BusinessType & Skills
     /// are registered and patched into Recruitment Agencies/Workstations, loads Save Data, syncs
     /// native businesses & employees, re-registers launched products, and spawns the Phone App UI.
@@ -135,6 +165,7 @@ namespace AdvancedRDLab.Plugin
     {
         private RDRuntimeContext? _runtime;
         private RDLabPhoneApp? _phoneApp;
+        private RDUniversityPhoneApp? _universityApp;
         private RDMachineWorkController? _machineController;
         private RDUniversityCampusController? _campusController;
         private bool _eventsSubscribed;
@@ -168,7 +199,8 @@ namespace AdvancedRDLab.Plugin
                 saveManager,
                 new GameEconomyAdapter(),
                 worldAdapter,
-                productAdapter);
+                productAdapter,
+                new GameHiringAdapter());
 
             _runtime.LabManager.SyncWithNativeWorld(
                 saveManager.CurrentData,
@@ -177,17 +209,47 @@ namespace AdvancedRDLab.Plugin
                 ModSettingsState.RequireShiftForActiveStaff);
 
             if (ModSettingsState.EnableCompetitorAI)
+            {
                 _runtime.CompetitorAI.EnsureCompetitorsInitialized(saveManager.CurrentData, TimeHelper.CurrentDay);
+                int spawnedOnMap = AdvancedRDLabInitMod.RivalMapManager.SyncCompetitorLabsToMap(saveManager.CurrentData, enabled: true);
+                if (spawnedOnMap > 0)
+                    saveManager.SaveToCurrentGame(markGameDirty: false);
+            }
 
             _runtime.ProductMarket.ReRegisterAllProducts(saveManager.CurrentData.Products);
 
+            RLOUniversityBridge.ResetSessionState();
+            Services.UniversityService.ExternalCourseProvider = RLOUniversityBridge.TryGetCourseResult;
             SubscribeEvents();
             _phoneApp = RDLabPhoneApp.Create(_runtime);
+
+            if (RLOUniversityBridge.IsInstalled)
+            {
+                _universityApp = null;
+                _campusController = null;
+                _phoneApp.OnOpenUniversityAppRequested = () =>
+                {
+                    if (!RLOUniversityBridge.TryOpenRLOCampusApp(tab: 0, pick: "course:" + RLOUniversityBridge.CourseRdFoundations))
+                        ModLogger.Warn("RealLifeOverhaul Campus app is not available.");
+                };
+                RLOUniversityBridge.SyncLegacyCompletedCoursesToRLO(saveManager.CurrentData, TimeHelper.CurrentDay);
+            }
+            else
+            {
+                _universityApp = RDUniversityPhoneApp.Create(_runtime, _phoneApp);
+                _phoneApp.OnOpenUniversityAppRequested = () => _universityApp?.OpenToTab(UniAppTab.Courses);
+                _campusController = RDUniversityCampusController.Create(_runtime, _universityApp);
+            }
+
+            _phoneApp.OnOpenHiringAppRequested = () =>
+            {
+                if (!RLOHiringBridge.TryOpenRLORolesApp(tab: 1, pick: null))
+                    ModLogger.Warn("RealLifeOverhaul Open Roles app is not available.");
+            };
             _machineController = RDMachineWorkController.Create(_runtime);
-            _campusController = RDUniversityCampusController.Create(_runtime, _phoneApp);
 
             var compat = worldAdapter.GetCompatibilityInfo();
-            ModLogger.Info($"Advanced R&D Laboratory city module loaded (Day={TimeHelper.CurrentDay}, CourseReq={ModSettingsState.RequireCourseForRDLab}, RLO={compat.IsRLODetected}).");
+            ModLogger.Info($"Advanced R&D Laboratory city module loaded (Day={TimeHelper.CurrentDay}, CourseReq={ModSettingsState.RequireCourseForRDLab}, RLO={compat.IsRLODetected}, UniMergedToRLO={RLOUniversityBridge.IsInstalled}).");
             return Task.CompletedTask;
         }
 
@@ -199,6 +261,12 @@ namespace AdvancedRDLab.Plugin
             {
                 UnityEngine.Object.Destroy(_phoneApp.gameObject);
                 _phoneApp = null;
+            }
+
+            if (_universityApp != null)
+            {
+                UnityEngine.Object.Destroy(_universityApp.gameObject);
+                _universityApp = null;
             }
 
             if (_machineController != null)
@@ -253,6 +321,9 @@ namespace AdvancedRDLab.Plugin
 
             try
             {
+                if (RLOUniversityBridge.IsInstalled)
+                    RLOUniversityBridge.SyncLegacyCompletedCoursesToRLO(_runtime.SaveManager.CurrentData, TimeHelper.CurrentDay);
+
                 var finished = _runtime.ProjectManager.ProcessHourlyMachineTicks(
                     _runtime.SaveManager.CurrentData,
                     TimeHelper.CurrentDay,
@@ -265,6 +336,7 @@ namespace AdvancedRDLab.Plugin
                 {
                     _runtime.SaveManager.SaveToCurrentGame(markGameDirty: false);
                     _phoneApp?.RefreshView();
+                    _universityApp?.RefreshView();
                 }
 
                 if (finished.Count > 0)
@@ -305,7 +377,7 @@ namespace AdvancedRDLab.Plugin
                             null,
                             6f,
                             $"ardl_uni_start_{first.Course.CourseId}_{TimeHelper.CurrentDay}_{TimeHelper.CurrentHour}",
-                            () => _phoneApp?.OpenToTab(RDTab.Academy),
+                            () => _universityApp?.OpenToTab(UniAppTab.Studying),
                             notificationSound: true,
                             trackOnSaveGame: false);
                     }
@@ -362,8 +434,12 @@ namespace AdvancedRDLab.Plugin
 
                 if (summary.Processed)
                 {
+                    if (ModSettingsState.EnableCompetitorAI)
+                        AdvancedRDLabInitMod.RivalMapManager.SyncCompetitorLabsToMap(_runtime.SaveManager.CurrentData, enabled: true);
+
                     _runtime.SaveManager.SaveToCurrentGame(markGameDirty: false);
                     _phoneApp?.RefreshView();
+                    _universityApp?.RefreshView();
 
                     if (summary.GraduatedStaffCount > 0)
                     {
@@ -375,7 +451,7 @@ namespace AdvancedRDLab.Plugin
                                 null,
                                 5f,
                                 "ardl_uni_staff_grad_" + day,
-                                () => _phoneApp?.OpenToTab(RDTab.Academy),
+                                () => _universityApp?.OpenToTab(UniAppTab.StaffTraining),
                                 notificationSound: true,
                                 trackOnSaveGame: false);
                         }

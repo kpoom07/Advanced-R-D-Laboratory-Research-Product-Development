@@ -17,6 +17,7 @@ namespace AdvancedRDLab.Core
         public CompetitorAIService CompetitorAI { get; }
         public UniversityService University { get; }
         public B2BContractService B2BContracts { get; }
+        public RDHiringService Hiring { get; }
         public ResearchScheduler Scheduler { get; }
 
         public RDRuntimeContext(
@@ -24,7 +25,8 @@ namespace AdvancedRDLab.Core
             RDSaveManager saveManager,
             IGameEconomyAdapter economy,
             IGameBusinessAndStaffAdapter worldAdapter,
-            IProductMarketAdapter productMarket)
+            IProductMarketAdapter productMarket,
+            IRDHiringNativeAdapter? hiringNativeAdapter = null)
         {
             Config = config;
             SaveManager = saveManager;
@@ -37,7 +39,8 @@ namespace AdvancedRDLab.Core
             CompetitorAI = new CompetitorAIService(config);
             University = new UniversityService(config, economy);
             B2BContracts = new B2BContractService(config, economy);
-            Scheduler = new ResearchScheduler(config, economy, LabManager, ProjectManager, CompetitorAI, University, B2BContracts);
+            Hiring = new RDHiringService(economy, hiringNativeAdapter);
+            Scheduler = new ResearchScheduler(config, economy, LabManager, ProjectManager, CompetitorAI, University, B2BContracts, Hiring);
         }
     }
 }

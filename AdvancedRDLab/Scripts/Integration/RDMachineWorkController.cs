@@ -173,6 +173,9 @@ namespace AdvancedRDLab.Integration
                     case "basic_workbench":
                         entry.AnimPart1 = visual.Find("PrototypeCore");
                         break;
+                    case "testing_station":
+                        entry.AnimPart1 = visual.Find("ProbeArm");
+                        break;
                     case "rd_worktable":
                         entry.AnimPart1 = visual.Find("PrototypeTurntable");
                         break;
@@ -387,27 +390,27 @@ namespace AdvancedRDLab.Integration
                     if (entry.AnimPart1 != null)
                     {
                         entry.AnimPart1.localPosition = new Vector3(
-                            Mathf.Sin(t * 3.2f) * 0.20f,
-                            1.36f + Mathf.Sin(t * 1.4f) * 0.04f,
-                            Mathf.Cos(t * 2.1f) * 0.16f);
+                            Mathf.Sin(t * 3.2f) * 0.18f,
+                            1.36f + Mathf.Sin(t * 1.4f) * 0.03f,
+                            Mathf.Cos(t * 2.1f) * 0.14f);
                     }
                     break;
 
                 case "material_analyzer":
                     if (entry.AnimPart1 != null)
-                        entry.AnimPart1.Rotate(Vector3.up, 45f * Time.deltaTime, Space.Self);
+                        entry.AnimPart1.Rotate(Vector3.up, 75f * Time.deltaTime, Space.Self);
                     break;
 
                 case "quality_scanner":
                     if (entry.AnimPart1 != null)
-                        entry.AnimPart1.localPosition = new Vector3(0f, 1.59f, Mathf.Sin(t * 2.5f) * 0.24f);
+                        entry.AnimPart1.localPosition = new Vector3(0f, 1.52f, Mathf.Sin(t * 2.5f) * 0.22f);
                     break;
 
                 case "automated_prototype_line":
                     if (entry.AnimPart1 != null)
-                        entry.AnimPart1.localPosition = new Vector3(-0.45f, 1.32f + Mathf.Sin(t * 3.5f) * 0.14f, 0f);
+                        entry.AnimPart1.localRotation = Quaternion.Euler(Mathf.Sin(t * 2.4f) * 6f, Mathf.Sin(t * 1.6f) * 14f, 0f);
                     if (entry.AnimPart2 != null)
-                        entry.AnimPart2.localPosition = new Vector3(0.45f, 1.32f + Mathf.Cos(t * 3.5f) * 0.14f, 0f);
+                        entry.AnimPart2.localRotation = Quaternion.Euler(Mathf.Cos(t * 2.4f) * 6f, Mathf.Cos(t * 1.6f) * 14f, 0f);
                     break;
             }
         }
@@ -425,6 +428,10 @@ namespace AdvancedRDLab.Integration
             else if (entry.Kind == "rd_worktable")
             {
                 entry.AnimPart1.Rotate(Vector3.up, 28f * Time.deltaTime, Space.Self);
+            }
+            else if (entry.Kind == "testing_station")
+            {
+                entry.AnimPart1.localPosition = new Vector3(-0.04f, 1.14f + Mathf.Sin(t * 3.0f) * 0.03f, -0.10f);
             }
             else if (entry.Kind == "rd_desk")
             {

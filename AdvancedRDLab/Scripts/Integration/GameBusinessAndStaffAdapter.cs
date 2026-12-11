@@ -173,6 +173,45 @@ namespace AdvancedRDLab.Integration
                         PrimarySkillValue = primaryVal
                     });
                 }
+
+                // Merge professionals hired via RealLifeOverhaul's "Open Roles" ("เปิดตำแหน่งงาน")
+                var rloPeople = RLOHiringBridge.GetRLOPeopleAtAddress(addressKey);
+                if (rloPeople.Count > 0)
+                {
+                    var nativeById = result.ToDictionary(x => x.EmployeeId, x => x, StringComparer.OrdinalIgnoreCase);
+                    foreach (var p in rloPeople)
+                    {
+                        string mappedSkillId = GameHiringAdapter.MapRoleToSkillId(p.MappedRole);
+                        if (!p.IsOffGamePayroll && !string.IsNullOrEmpty(p.NativeEmployeeId) &&
+                            nativeById.TryGetValue(p.NativeEmployeeId, out var existing))
+                        {
+                            // Upgrade generic ba:skill_programmer/graphicdesigner to the exact R&D role matching their RLO title
+                            if (GameSkillRegistrar.TryMapSkillToRole(existing.PrimarySkillName) == null)
+                                existing.PrimarySkillName = mappedSkillId;
+                            continue;
+                        }
+
+                        if (p.IsOffGamePayroll)
+                        {
+                            string rloEmpId = "rlo_" + (!string.IsNullOrWhiteSpace(p.ProfileId) ? p.ProfileId : p.FullName.Replace(" ", "_"));
+                            if (!nativeById.ContainsKey(rloEmpId))
+                            {
+                                result.Add(new NativeEmployeeSnapshot
+                                {
+                                    EmployeeId = rloEmpId,
+                                    FullName = p.FullName,
+                                    AssignedAddressKey = addressKey,
+                                    HourlyWage = p.HourlyWage,
+                                    AssignedWeeklyHours = 40,
+                                    HasWorkstation = true,
+                                    IsAbsent = false,
+                                    PrimarySkillName = mappedSkillId,
+                                    PrimarySkillValue = p.MainSkill
+                                });
+                            }
+                        }
+                    }
+                }
             }
             catch (Exception ex)
             {

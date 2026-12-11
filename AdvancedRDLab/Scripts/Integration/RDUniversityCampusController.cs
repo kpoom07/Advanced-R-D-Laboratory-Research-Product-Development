@@ -29,7 +29,7 @@ namespace AdvancedRDLab.Integration
         private enum BannerActionKind { OpenAcademy, AttendClass, DoHomework, OpenExam }
 
         private RDRuntimeContext? _ctx;
-        private RDLabPhoneApp? _phoneApp;
+        private RDUniversityPhoneApp? _uniApp;
         private float _nextCheckTime;
         private float _nextDoorCacheRetryTime;
         private bool _isPlayerAtCampus;
@@ -57,19 +57,19 @@ namespace AdvancedRDLab.Integration
         public bool IsPlayerAtCampus => _isPlayerAtCampus;
         public bool IsPlayerNearHomeComputer => _isPlayerNearHomeComputer;
 
-        public static RDUniversityCampusController Create(RDRuntimeContext context, RDLabPhoneApp? phoneApp)
+        public static RDUniversityCampusController Create(RDRuntimeContext context, RDUniversityPhoneApp? uniApp)
         {
             var go = new GameObject("AdvancedRDLab_UniversityCampusController");
             var ctrl = go.AddComponent<RDUniversityCampusController>();
-            ctrl.Initialize(context, phoneApp);
+            ctrl.Initialize(context, uniApp);
             return ctrl;
         }
 
-        private void Initialize(RDRuntimeContext context, RDLabPhoneApp? phoneApp)
+        private void Initialize(RDRuntimeContext context, RDUniversityPhoneApp? uniApp)
         {
             Current = this;
             _ctx = context;
-            _phoneApp = phoneApp;
+            _uniApp = uniApp;
             LocalizorManager.OnLanguageChanged += OnLanguageChanged;
             GlobalEvents.onEnterBuildingDelayed += HandleEnterBuilding;
             GlobalEvents.onExitBuilding += HandleExitBuilding;
@@ -214,9 +214,9 @@ namespace AdvancedRDLab.Integration
                 _isPlayerAtCampus = atCampus;
                 _isPlayerNearHomeComputer = nearComputer;
 
-                bool phoneOpen = _phoneApp != null && _phoneApp.IsOpen;
+                bool phoneOpen = _uniApp != null && _uniApp.IsOpen;
                 if (locChanged && phoneOpen)
-                    _phoneApp!.RefreshView();
+                    _uniApp!.RefreshView();
 
                 int day = TimeHelper.CurrentDay;
                 int hour = TimeHelper.CurrentHour;
@@ -279,7 +279,7 @@ namespace AdvancedRDLab.Integration
 
         private void RefreshContextualBanner()
         {
-            if (_ctx == null || _bannerRoot == null || (_phoneApp != null && _phoneApp.IsOpen))
+            if (_ctx == null || _bannerRoot == null || (_uniApp != null && _uniApp.IsOpen))
             {
                 SetBannerVisible(false);
                 return;
@@ -403,10 +403,10 @@ namespace AdvancedRDLab.Integration
             if (_bannerAction == BannerActionKind.AttendClass && !string.IsNullOrEmpty(_bannerActionCourseId))
             {
                 ExecuteAttendScheduledClass(_ctx, _bannerActionCourseId!, _isPlayerAtCampus, _isPlayerNearHomeComputer, out var msg, out var isErr);
-                if (_phoneApp != null)
+                if (_uniApp != null)
                 {
-                    _phoneApp.OpenToTab(RDTab.Academy);
-                    _phoneApp.ShowExternalBanner(msg, isErr);
+                    _uniApp.OpenToTab(UniAppTab.Studying);
+                    _uniApp.ShowExternalBanner(msg, isErr);
                 }
                 RefreshContextualBanner();
                 return;
@@ -415,10 +415,10 @@ namespace AdvancedRDLab.Integration
             if (_bannerAction == BannerActionKind.DoHomework && !string.IsNullOrEmpty(_bannerActionCourseId))
             {
                 ExecuteDoHomework(_ctx, _bannerActionCourseId!, _isPlayerNearHomeComputer, out var msg, out var isErr);
-                if (_phoneApp != null)
+                if (_uniApp != null)
                 {
-                    _phoneApp.OpenToTab(RDTab.Academy);
-                    _phoneApp.ShowExternalBanner(msg, isErr);
+                    _uniApp.OpenToTab(UniAppTab.Studying);
+                    _uniApp.ShowExternalBanner(msg, isErr);
                 }
                 RefreshContextualBanner();
                 return;
@@ -426,11 +426,11 @@ namespace AdvancedRDLab.Integration
 
             if (_bannerAction == BannerActionKind.OpenExam && !string.IsNullOrEmpty(_bannerActionCourseId))
             {
-                _phoneApp?.OpenExamForCourse(_bannerActionCourseId!);
+                _uniApp?.OpenExamForCourse(_bannerActionCourseId!);
                 return;
             }
 
-            _phoneApp?.OpenToTab(RDTab.Academy);
+            _uniApp?.OpenToTab(UniAppTab.Courses);
         }
 
         private void BuildCampusBannerUi()

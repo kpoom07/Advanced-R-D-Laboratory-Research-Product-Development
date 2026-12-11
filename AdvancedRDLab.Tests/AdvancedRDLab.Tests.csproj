@@ -15,6 +15,7 @@
     <Compile Include="..\AdvancedRDLab\Scripts\Integration\IGameEconomyAdapter.cs" Link="Integration\IGameEconomyAdapter.cs" />
     <Compile Include="..\AdvancedRDLab\Scripts\Integration\IGameBusinessAndStaffAdapter.cs" Link="Integration\IGameBusinessAndStaffAdapter.cs" />
     <Compile Include="..\AdvancedRDLab\Scripts\Integration\IProductMarketAdapter.cs" Link="Integration\IProductMarketAdapter.cs" />
+    <Compile Include="..\AdvancedRDLab\Scripts\Integration\IRDHiringNativeAdapter.cs" Link="Integration\IRDHiringNativeAdapter.cs" />
     <Compile Include="..\AdvancedRDLab\Scripts\Services\*.cs" Link="Services\%(Filename)%(Extension)" />
     <Compile Include="..\AdvancedRDLab\Scripts\Core\RDConfigLoader.cs" Link="Core\RDConfigLoader.cs" />
     <Compile Include="..\AdvancedRDLab\Scripts\Core\ResearchScheduler.cs" Link="Core\ResearchScheduler.cs" />

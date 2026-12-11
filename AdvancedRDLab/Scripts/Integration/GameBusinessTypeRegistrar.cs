@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using AdvancedRDLab.Core;
 using AdvancedRDLab.Utilities;
 using BAModAPI;
@@ -19,6 +20,7 @@ namespace AdvancedRDLab.Integration
     public sealed class GameBusinessTypeRegistrar
     {
         public const string RDLabBusinessTypeName = "ardl:businesstype_rdlab";
+        private const string WarehouseDestinationTag = "ba:buildingtypetag_iswarehousedestination";
 
         private readonly GameSkillRegistrar _skillRegistrar = new();
         private BusinessType? _registeredType;
@@ -36,7 +38,7 @@ namespace AdvancedRDLab.Integration
                 ApplyCourseRequirement(requireCourse);
                 ApplyLogisticsMaterials(config);
                 if (_skillRegistrar.TryRegisterSkills(_templateOfficeSkillName))
-                    _registeredType.employeePrimarySkills = GameSkillRegistrar.AllRDSkillIds;
+                    _registeredType.employeePrimarySkills = BuildAllowedPrimarySkills();
                 return true;
             }
 
@@ -85,9 +87,10 @@ namespace AdvancedRDLab.Integration
                 rdLab.icon = RDIconGenerator.GetOrCreateLabFlaskSprite();
 
                 // Register custom R&D skills (Researcher, Research Director, Product Designer, Engineers, Tester, Analyst)
+                // and include RLO's in-game professional skills so staff hired via RLO's Open Roles work natively in R&D Labs.
                 if (_skillRegistrar.TryRegisterSkills(_templateOfficeSkillName))
                 {
-                    rdLab.employeePrimarySkills = GameSkillRegistrar.AllRDSkillIds;
+                    rdLab.employeePrimarySkills = BuildAllowedPrimarySkills();
                 }
 
                 bool ok = ModdingAPI.RegisterModBusinessType(rdLab);
@@ -125,8 +128,16 @@ namespace AdvancedRDLab.Integration
         {
             _skillRegistrar.TryRegisterSkills(_templateOfficeSkillName);
             if (_registeredType != null)
-                _registeredType.employeePrimarySkills = GameSkillRegistrar.AllRDSkillIds;
+                _registeredType.employeePrimarySkills = BuildAllowedPrimarySkills();
             _skillRegistrar.PatchRecruitmentAndWorkstations(_templateOfficeSkillName);
+        }
+
+        private static string[] BuildAllowedPrimarySkills()
+        {
+            return GameSkillRegistrar.AllRDSkillIds
+                .Concat(RLOHiringBridge.RLOInGameProfessionalSkills)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
         }
 
         public void ApplyLogisticsMaterials(RDConfigDatabase? config)
@@ -138,10 +149,24 @@ namespace AdvancedRDLab.Integration
                 .Where(m => !string.IsNullOrWhiteSpace(m.MaterialId))
                 .Select(m => m.MaterialId)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Select(itemName => new BusinessProduct { itemName = itemName, impact = 0f })
+                .Select(itemName => new BusinessProduct { itemName = itemName, impact = 1f })
                 .ToArray();
 
             _registeredType.businessProducts = products;
+            ClearBusinessTypeProductCaches(_registeredType);
+        }
+
+        private static void ClearBusinessTypeProductCaches(BusinessType businessType)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            try
+            {
+                var type = typeof(BusinessType);
+                type.GetField("_cachedPrimaryProducts", flags)?.SetValue(businessType, null);
+                type.GetField("_cachedAllProducts", flags)?.SetValue(businessType, null);
+                type.GetField("_cachedPrimaryRetailProducts", flags)?.SetValue(businessType, null);
+            }
+            catch { }
         }
 
         private void EnsureOfficeAllowsWarehouseDelivery()
@@ -149,14 +174,17 @@ namespace AdvancedRDLab.Integration
             try
             {
                 var officeType = BuildingTypeHelper.GetData("ba:buildingtype_office");
-                var tags = officeType?.tagIndexes;
-                if (officeType != null && tags != null && !officeType.HasTag(TagRef.Buildingtypetag.iswarehousedestination))
+                if (officeType != null && !officeType.HasTag(TagRef.Buildingtypetag.iswarehousedestination))
                 {
-                    tags.Add(TagRef.Buildingtypetag.iswarehousedestination);
+                    officeType.AddTag(WarehouseDestinationTag);
                     _addedOfficeWarehouseDestTag = true;
+                    ModLogger.Info("Enabled Warehouse Logistics delivery destination tag on 'ba:buildingtype_office'.");
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                ModLogger.Warn($"Failed to enable Warehouse Logistics delivery on 'ba:buildingtype_office': {ex.Message}");
+            }
         }
 
         public void Unregister()
@@ -168,7 +196,15 @@ namespace AdvancedRDLab.Integration
                 try
                 {
                     var officeType = BuildingTypeHelper.GetData("ba:buildingtype_office");
-                    officeType?.tagIndexes?.Remove(TagRef.Buildingtypetag.iswarehousedestination);
+                    if (officeType != null)
+                    {
+                        var tagsField = typeof(TaggedScriptableObject).GetField("tags", BindingFlags.Instance | BindingFlags.NonPublic);
+                        if (tagsField?.GetValue(officeType) is List<string> tagList)
+                        {
+                            tagList.RemoveAll(t => string.Equals(t, WarehouseDestinationTag, StringComparison.OrdinalIgnoreCase));
+                        }
+                        officeType.BuildTagCache();
+                    }
                 }
                 catch { }
                 _addedOfficeWarehouseDestTag = false;
