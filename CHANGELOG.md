@@ -1,5 +1,21 @@
 # Changelog — Advanced R&D Laboratory
 
+## [1.2.0] — Native Phone UI, RLO Bridges, Rival Map Manager & 3D Lab Remodel (2026-12-11)
+
+### Native Phone App UI & Dedicated Apps (`Scripts/UI/GameUi/`)
+- Rebuilt **R&D Manager** (`RDLabPhoneApp.cs`) onto a native-styled phone app host (`RDPhoneAppHost`, `RDAppShell`, `RDDataTable`, `RDInfoBox`, `RDGameUiClone`) with auto-scaling for high-DPI / 4K FullMenu layouts.
+- Added dedicated **R&D Hiring** (`RDHiringPhoneApp.cs`, `RDHiringService.cs`, `GameHiringAdapter.cs`, `HiringModels.cs`) and **R&D University** (`RDUniversityPhoneApp.cs`) phone apps.
+- Expanded procedural icons (`RDIconGenerator.cs`) and EN/TH localization parity (`Locales/en.json`, `Locales/th.json`).
+
+### Real Life Overhaul (RLO) Integration (`RLOHiringBridge`, `RLOUniversityBridge`)
+- Added zero-hard-dependency reflection bridges to integrate with RLO Open Roles hiring and RLO University/College courses when RLO is installed, while falling back cleanly to Vanilla systems otherwise.
+
+### Rival Map & Physical 3D Models
+- Added `GameRivalMapManager.cs` to display and track rival R&D labs on the city map.
+- Upgraded procedural 3D R&D lab equipment and workstation models in `RDCustomModelBuilder.cs`, with improved machine work animations (`RDMachineWorkController.cs`) and campus controller updates (`RDUniversityCampusController.cs`).
+
+---
+
 ## [1.1.0] — End-Game Economy, Factory Manufacturing, Competitor B2B/Licensing & Physical Vanilla Materials (2026-12-04)
 
 ### Progressive R&D Cost Rebalance (20x → 50x)
